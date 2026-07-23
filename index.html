@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="Sudhan Infotech,s infotech in Thiruthuraipoondi & Chennai: Expert web design, SEO, app development & digital marketing since 2019. Let's grow your business online!" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sudhan Infotech · 3D Tech Experience</title>
+    <link rel="icon" type="image/jpg" href="images/f385d34e-d8c8-4920-aeb0-26c6f951fddb.jpg" />
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            scroll-behavior: smooth;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #0a0a12;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* ===== 3D Canvas ===== */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ===== APPLE-STYLE NAV ===== */
+        .apple-nav {
+            background: rgba(10, 10, 18, 0.75);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ===== HERO WITH 3D BACKGROUND ===== */
+        .apple-hero {
+            position: relative;
+            overflow: hidden;
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 1.5rem 4rem 1.5rem;
+            background: transparent;
+            /* 3D canvas is behind */;
+        }
+
+        /* Subtle overlay for readability */
+        .apple-hero .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 30%, rgba(11, 20, 40, 0.4) 0%, rgba(10, 10, 18, 0.75) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Tech grid pattern overlay */
+        .apple-hero .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .apple-hero .hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 5xl;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        .hero-title {
+            font-size: 3.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            text-shadow: 0 4px 40px rgba(0, 0, 0, 0.5);
+        }
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #60a5fa);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradShift 4s ease-in-out infinite;
+        }
+        @keyframes gradShift {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* typewriter cursor */
+        .type-cursor {
+            display: inline-block;
+            width: 4px;
+            height: 1.1em;
+            background: #60a5fa;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.9s step-end infinite;
+            border-radius: 2px;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .hero-sub {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            max-width: 560px;
+            margin: 0.75rem auto 0;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #1d1d1f;
+            line-height: 1.1;
+        }
+
+        /* ---- Bouncing Letters Heading ---- */
+        .bounce-heading {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.05em;
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #1d1d1f;
+            line-height: 1.2;
+            padding: 0 0.5rem;
+        }
+        .bounce-heading .letter {
+            display: inline-block;
+            animation: letterBounce 2.4s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.08s);
+            transform-origin: center bottom;
+        }
+        .bounce-heading .letter.highlight-move {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #60a5fa);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: letterBounce 2.4s ease-in-out infinite, gradShift 4s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.08s);
+        }
+        @keyframes letterBounce {
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+            15% {
+                transform: translateY(-18px) scale(1.08);
+            }
+            30% {
+                transform: translateY(0) scale(1);
+            }
+            45% {
+                transform: translateY(-10px) scale(1.04);
+            }
+            60% {
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .section-sub {
+            color: #4a4a50;
+            font-size: 1.15rem;
+            font-weight: 400;
+            line-height: 1.7;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        .card-text {
+            color: #3a3a40;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 2.4rem;
+            }
+            .hero-sub {
+                font-size: 1rem;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .bounce-heading {
+                font-size: 2rem;
+            }
+            .section-sub {
+                font-size: 1rem;
+            }
+            .apple-hero {
+                min-height: 80vh;
+                padding: 5rem 1.5rem 3rem 1.5rem;
+            }
+        }
+
+        /* ===== APPLE STYLE CARDS ===== */
+        .apple-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+            padding: 2rem 1.75rem;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+        .apple-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+        }
+
+        .apple-card-portfolio {
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            transition: transform 0.3s ease;
+        }
+        .apple-card-portfolio:hover {
+            transform: scale(1.02);
+        }
+        .apple-card-portfolio img {
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.3s ease;
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            background: #e5e7eb;
+        }
+        .apple-card-portfolio:hover img {
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
+        }
+        .apple-card-portfolio .label {
+            padding: 0.75rem 0.25rem 0 0.25rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1d1d1f;
+        }
+
+        /* ===== GALLERY ===== */
+        .gallery-item {
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            cursor: pointer;
+            background: #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.04);
+        }
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 60%);
+            display: flex;
+            align-items: flex-end;
+            padding: 0.75rem 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        .gallery-overlay p {
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            margin: 0;
+        }
+        .gallery-overlay .icon-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            margin-right: 8px;
+            font-size: 0.7rem;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+        }
+
+        /* ===== LIGHTBOX ===== */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(20px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            cursor: pointer;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 1.5rem;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+            object-fit: contain;
+            transform: scale(0.95);
+            transition: transform 0.4s ease;
+        }
+        .lightbox.active img {
+            transform: scale(1);
+        }
+        .lightbox .close-btn {
+            position: absolute;
+            top: 28px;
+            right: 32px;
+            color: #fff;
+            font-size: 2.4rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            background: none;
+            border: none;
+            font-weight: 300;
+        }
+        .lightbox .close-btn:hover {
+            opacity: 1;
+        }
+        .lightbox .caption-light {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 400;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 2rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            max-width: 80%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        @media (max-width: 640px) {
+            .lightbox .caption-light {
+                font-size: 0.8rem;
+                padding: 0.4rem 1.2rem;
+                bottom: 24px;
+                max-width: 90%;
+                white-space: normal;
+            }
+            .lightbox .close-btn {
+                top: 16px;
+                right: 20px;
+                font-size: 2rem;
+            }
+            .apple-card {
+                padding: 1.5rem 1.25rem;
+            }
+        }
+
+        /* ===== BUTTONS ===== */
+        .apple-btn {
+            background: #0071e3;
+            color: #fff;
+            font-weight: 500;
+            padding: 0.8rem 2.2rem;
+            border-radius: 40px;
+            transition: all 0.2s ease;
+            display: inline-block;
+            box-shadow: 0 4px 16px rgba(0, 113, 227, 0.25);
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .apple-btn:hover {
+            background: #0077ed;
+            transform: scale(1.02);
+            box-shadow: 0 8px 28px rgba(0, 113, 227, 0.35);
+        }
+        .apple-btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-weight: 500;
+            padding: 0.8rem 2.2rem;
+            border-radius: 40px;
+            transition: all 0.2s ease;
+            display: inline-block;
+            backdrop-filter: blur(4px);
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        .apple-btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .powered-logos img {
+            height: 48px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .powered-logos img:hover {
+            opacity: 1;
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 999;
+            transition: transform 0.2s ease;
+            filter: drop-shadow(0 6px 18px rgba(37, 211, 102, 0.3));
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.08);
+        }
+
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+            transition: color 0.15s;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+        .nav-link:hover {
+            color: #60a5fa;
+        }
+
+        /* ===== IT BANNER OVERLAY (floating above 3D) ===== */
+        .tech-banner {
+            position: relative;
+            z-index: 5;
+            margin-top: -2rem;
+            margin-bottom: 0;
+            padding: 0 1.5rem;
+        }
+        .tech-banner .banner-inner {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+            padding: 1.2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem 3rem;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .tech-banner .item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+        .tech-banner .item:hover {
+            color: #60a5fa;
+        }
+        .tech-banner .item i {
+            font-size: 1.1rem;
+            color: #3b82f6;
+            width: 1.4rem;
+            text-align: center;
+        }
+        .tech-banner .divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        @media (max-width: 768px) {
+            .tech-banner .banner-inner {
+                padding: 1rem 1.2rem;
+                gap: 0.8rem 1.5rem;
+                border-radius: 1.5rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .tech-banner .item {
+                font-size: 0.7rem;
+            }
+            .tech-banner .item i {
+                font-size: 0.9rem;
+                width: 1.2rem;
+            }
+            .tech-banner .divider {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tech-banner .banner-inner {
+                padding: 0.8rem 0.8rem;
+                gap: 0.4rem 0.8rem;
+                border-radius: 1.2rem;
+            }
+            .tech-banner .item {
+                font-size: 0.6rem;
+            }
+            .tech-banner .item i {
+                font-size: 0.75rem;
+                width: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 3D CANVAS ===== -->
+    <div id="three-canvas"></div>
+
+    <div class="content-wrapper">
+
+        <!-- ===== NAV ===== -->
+        <nav class="apple-nav fixed w-full z-30">
+            <div class="container mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-1">
+                    <span class="text-2xl font-bold text-white tracking-tight">S</span>
+                    <span class="text-lg font-semibold text-white/90 hidden sm:inline">Infotech</span>
+                    <span class="text-xs font-medium text-white/40 ml-1 hidden md:inline">Pvt Ltd</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8 text-sm">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#services" class="nav-link">Services</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#portfolio" class="nav-link">Portfolio</a>
+                    <a href="digital.html" class="nav-link">Digital</a>
+                    <a href="#internship" class="nav-link">Internship</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="menu-toggle" class="md:hidden text-white/80 hover:text-white focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+            <div id="mobile-menu" class="md:hidden hidden bg-black/80 backdrop-blur-xl border-t border-white/5">
+                <div class="container mx-auto px-4 py-4 flex flex-col gap-3 text-sm font-medium">
+                    <a href="#home" class="text-white/80 hover:text-white">Home</a>
+                    <a href="#services" class="text-white/80 hover:text-white">Services</a>
+                    <a href="#about" class="text-white/80 hover:text-white">About</a>
+                    <a href="#portfolio" class="text-white/80 hover:text-white">Portfolio</a>
+                    <a href="digital.html" class="text-white/80 hover:text-white">Digital</a>
+                    <a href="#internship" class="text-white/80 hover:text-white">Internship</a>
+                    <a href="#contact" class="text-white/80 hover:text-white">Contact</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== HERO WITH 3D BACKGROUND ===== -->
+        <section id="home" class="apple-hero">
+            <!-- Overlay for readability -->
+            <div class="hero-overlay"></div>
+            <!-- Tech Grid -->
+            <div class="hero-grid"></div>
+
+            <div class="hero-content">
+                <h1 class="hero-title" id="typewriter-title">
+                    <span class="highlight" id="type-target"></span>
+                    <span class="type-cursor" id="cursor"></span>
+                </h1>
+                <p class="hero-sub">
+                    Transforming ideas into powerful digital solutions that drive growth and innovation
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-5 mt-8">
+                    <a href="#services" class="apple-btn">Explore Our Services</a>
+                    <a href="#contact" class="apple-btn-outline">Get In Touch</a>
+                </div>
+            </div>
+        </section>
+
+           <!-- ===== POWERED BY ===== -->
+        <div class="bg-white/60 backdrop-blur-md py-4 border-b border-gray-200/50 mt-8">
+            <div class="container mx-auto px-4 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+                <span class="text-[#6e6e73] text-sm font-medium uppercase tracking-wider">Powered by</span>
+                <div class="powered-logos flex items-center gap-6">
+                    <img src="images/startup india.png" alt="Startup India" />
+                    <img src="images/startup tn.png" alt="Startup TN" />
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SERVICES ===== -->
+        <section id="services" class="py-16 md:py-24 bg-[#f5f5f7]">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <div class="bounce-heading" id="heading-services">
+                        <span class="letter highlight-move" style="--i:0">✦</span>
+                        <span class="letter" style="--i:1">O</span>
+                        <span class="letter" style="--i:2">u</span>
+                        <span class="letter" style="--i:3">r</span>
+                        <span class="letter" style="--i:4">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:5">S</span>
+                        <span class="letter" style="--i:6">e</span>
+                        <span class="letter" style="--i:7">r</span>
+                        <span class="letter" style="--i:8">v</span>
+                        <span class="letter" style="--i:9">i</span>
+                        <span class="letter" style="--i:10">c</span>
+                        <span class="letter" style="--i:11">e</span>
+                        <span class="letter" style="--i:12">s</span>
+                        <span class="letter highlight-move" style="--i:13">&nbsp;✦</span>
+                    </div>
+                    <p class="section-sub mt-3">S Infotech is a leading web design and development company, Established in 2019 dedicated to providing businesses of all sizes with high-quality, custom-built websites that help them succeed online.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="apple-card">
+                        <div class="text-[#0071e3] text-3xl mb-4"><i class="fa-solid fa-code"></i></div>
+                        <h3 class="text-xl font-semibold text-[#1d1d1f]">Software Development</h3>
+                        <p class="card-text mt-2">Custom software solutions designed to streamline operations and enhance productivity.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-[#0071e3] text-3xl mb-4"><i class="fa-solid fa-cart-shopping"></i></div>
+                        <h3 class="text-xl font-semibold text-[#1d1d1f]">E-Commerce</h3>
+                        <p class="card-text mt-2">Your E-Commerce Website Experts — Custom solutions for growing your digital business.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-[#0071e3] text-3xl mb-4"><i class="fa-solid fa-hashtag"></i></div>
+                        <h3 class="text-xl font-semibold text-[#1d1d1f]">Social Media Management</h3>
+                        <p class="card-text mt-2">We specialize in managing and updating social media accounts for public figures.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-[#0071e3] text-3xl mb-4"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                        <h3 class="text-xl font-semibold text-[#1d1d1f]">Search Engine Optimization</h3>
+                        <p class="card-text mt-2">Improving a website's visibility in organic search engine results through optimization.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-[#0071e3] text-3xl mb-4"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                        <h3 class="text-xl font-semibold text-[#1d1d1f]">Mobile App Development</h3>
+                        <p class="card-text mt-2">Enhancing user experience with custom mobile applications and tracking systems.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-[#0071e3] text-3xl mb-4"><i class="fa-solid fa-bullhorn"></i></div>
+                        <h3 class="text-xl font-semibold text-[#1d1d1f]">Digital Marketing</h3>
+                        <p class="card-text mt-2">Promoting products, services, or brands through digital channels to reach consumers.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ABOUT ===== -->
+        <section id="about" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4 max-w-4xl text-center">
+                <div class="bounce-heading" id="heading-about">
+                    <span class="letter highlight-move" style="--i:0">✦</span>
+                    <span class="letter" style="--i:1">A</span>
+                    <span class="letter" style="--i:2">b</span>
+                    <span class="letter" style="--i:3">o</span>
+                    <span class="letter" style="--i:4">u</span>
+                    <span class="letter" style="--i:5">t</span>
+                    <span class="letter" style="--i:6">&nbsp;</span>
+                    <span class="letter highlight-move" style="--i:7">S</span>
+                    <span class="letter" style="--i:8">&nbsp;</span>
+                    <span class="letter highlight-move" style="--i:9">I</span>
+                    <span class="letter" style="--i:10">n</span>
+                    <span class="letter" style="--i:11">f</span>
+                    <span class="letter" style="--i:12">o</span>
+                    <span class="letter" style="--i:13">t</span>
+                    <span class="letter" style="--i:14">e</span>
+                    <span class="letter" style="--i:15">c</span>
+                    <span class="letter" style="--i:16">h</span>
+                    <span class="letter highlight-move" style="--i:17">&nbsp;✦</span>
+                </div>
+                <p class="text-[#1d1d1f] text-lg max-w-3xl mx-auto mt-4 leading-relaxed">S Infotech is a leading web design and development company, Established in 2019 dedicated to providing businesses of all sizes with high-quality, custom-built websites that help them succeed online. Our dedicated professionals bring deep industry knowledge and technical expertise to every project, ensuring that our clients stay ahead in the fast-moving digital world.</p>
+                <p class="text-[#1d1d1f] italic mt-6 text-xl font-light">“Bridging innovation and excellence – S Infotech, where your success begins.”</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 mt-12 max-w-3xl mx-auto">
+                    <div><span class="text-4xl font-bold text-[#0071e3]">7+</span><p class="text-[#4a4a50] text-sm">Years of Experience</p></div>
+                    <div><span class="text-4xl font-bold text-[#0071e3]">500+</span><p class="text-[#4a4a50] text-sm">Projects Completed</p></div>
+                    <div><span class="text-4xl font-bold text-[#0071e3]">70+</span><p class="text-[#4a4a50] text-sm">Expert Professionals</p></div>
+                    <div><span class="text-4xl font-bold text-[#0071e3]">50+</span><p class="text-[#4a4a50] text-sm">Global Clients</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PORTFOLIO ===== -->
+        <section id="portfolio" class="py-16 md:py-24 bg-[#f5f5f7]">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <div class="bounce-heading" id="heading-portfolio">
+                        <span class="letter highlight-move" style="--i:0">✦</span>
+                        <span class="letter" style="--i:1">O</span>
+                        <span class="letter" style="--i:2">u</span>
+                        <span class="letter" style="--i:3">r</span>
+                        <span class="letter" style="--i:4">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:5">P</span>
+                        <span class="letter" style="--i:6">o</span>
+                        <span class="letter" style="--i:7">r</span>
+                        <span class="letter" style="--i:8">t</span>
+                        <span class="letter" style="--i:9">f</span>
+                        <span class="letter" style="--i:10">o</span>
+                        <span class="letter" style="--i:11">l</span>
+                        <span class="letter" style="--i:12">i</span>
+                        <span class="letter" style="--i:13">o</span>
+                        <span class="letter highlight-move" style="--i:14">&nbsp;✦</span>
+                    </div>
+                    <p class="section-sub mt-3">Explore our successful projects and see how we've helped businesses transform their digital presence.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="apple-card-portfolio">
+                        <img src="images/Screenshot 2025-07-21 085639 - Edited.png" alt="Univercell" />
+                        <div class="label">Univercell Mobile</div>
+                    </div>
+                    <div class="apple-card-portfolio">
+                        <img src="images/Screenshot 2025-07-23 083949.png" alt="Sudhan mobiles" />
+                        <div class="label">Sudhan Mobiles</div>
+                    </div>
+                    <div class="apple-card-portfolio">
+                        <img src="images/9f00ac38-b134-4fa3-9384-964e140c9676.jpg" alt="APJ" />
+                        <div class="label">APJ</div>
+                    </div>
+                    <div class="apple-card-portfolio">
+                        <img src="images/Screenshot 2025-07-24 154705.png" alt="Anjana kitchen" />
+                        <div class="label">Anjana Kitchen</div>
+                    </div>
+                    <div class="apple-card-portfolio">
+                        <img src="images/Screenshot 2025-07-24 150211.png" alt="Gandhi" />
+                        <div class="label">Gandhi</div>
+                    </div>
+                    <div class="apple-card-portfolio">
+                        <img src="images/Screenshot 2025-07-24 150248.png" alt="Hungry Indian" />
+                        <div class="label">Hungry Indian</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PROJECTS WE BUILD ===== -->
+        <section id="clients" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4 max-w-5xl text-center">
+                <div class="bounce-heading" id="heading-projects">
+                    <span class="letter highlight-move" style="--i:0">✦</span>
+                    <span class="letter" style="--i:1">P</span>
+                    <span class="letter" style="--i:2">r</span>
+                    <span class="letter" style="--i:3">o</span>
+                    <span class="letter" style="--i:4">j</span>
+                    <span class="letter" style="--i:5">e</span>
+                    <span class="letter" style="--i:6">c</span>
+                    <span class="letter" style="--i:7">t</span>
+                    <span class="letter" style="--i:8">s</span>
+                    <span class="letter" style="--i:9">&nbsp;</span>
+                    <span class="letter highlight-move" style="--i:10">W</span>
+                    <span class="letter" style="--i:11">e</span>
+                    <span class="letter" style="--i:12">&nbsp;</span>
+                    <span class="letter highlight-move" style="--i:13">B</span>
+                    <span class="letter" style="--i:14">u</span>
+                    <span class="letter" style="--i:15">i</span>
+                    <span class="letter" style="--i:16">l</span>
+                    <span class="letter" style="--i:17">d</span>
+                    <span class="letter" style="--i:18">&nbsp;</span>
+                    <span class="letter highlight-move" style="--i:19">F</span>
+                    <span class="letter" style="--i:20">o</span>
+                    <span class="letter" style="--i:21">r</span>
+                    <span class="letter highlight-move" style="--i:22">&nbsp;✦</span>
+                </div>
+                <p class="section-sub mt-3">We develop websites and digital solutions for colleges, startups, and local businesses.</p>
+                <div class="grid sm:grid-cols-3 gap-6 mt-12">
+                    <div class="apple-card">
+                        <div class="text-4xl text-[#0071e3]"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h4 class="font-semibold mt-3 text-lg text-[#1d1d1f]">College Projects</h4>
+                        <p class="card-text">College websites, student portals, internship systems, and more.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-4xl text-[#34c759]"><i class="fa-solid fa-store"></i></div>
+                        <h4 class="font-semibold mt-3 text-lg text-[#1d1d1f]">Local Business Websites</h4>
+                        <p class="card-text">Websites for shops, hotels, salons, and agencies with SEO support.</p>
+                    </div>
+                    <div class="apple-card">
+                        <div class="text-4xl text-[#af52de]"><i class="fa-solid fa-rocket"></i></div>
+                        <h4 class="font-semibold mt-3 text-lg text-[#1d1d1f]">Startup Solutions</h4>
+                        <p class="card-text">Complete digital setup including website, branding, and presence.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== DIGITAL MARKETING ===== -->
+        <section id="digital-services" class="py-16 md:py-24 bg-[#f5f5f7]">
+            <div class="container mx-auto px-4 max-w-5xl text-center">
+                <div class="bounce-heading" id="heading-digital">
+                    <span class="letter highlight-move" style="--i:0">✦</span>
+                    <span class="letter" style="--i:1">D</span>
+                    <span class="letter" style="--i:2">i</span>
+                    <span class="letter" style="--i:3">g</span>
+                    <span class="letter" style="--i:4">i</span>
+                    <span class="letter" style="--i:5">t</span>
+                    <span class="letter" style="--i:6">a</span>
+                    <span class="letter" style="--i:7">l</span>
+                    <span class="letter" style="--i:8">&nbsp;</span>
+                    <span class="letter highlight-move" style="--i:9">M</span>
+                    <span class="letter" style="--i:10">a</span>
+                    <span class="letter" style="--i:11">r</span>
+                    <span class="letter" style="--i:12">k</span>
+                    <span class="letter" style="--i:13">e</span>
+                    <span class="letter" style="--i:14">t</span>
+                    <span class="letter" style="--i:15">i</span>
+                    <span class="letter" style="--i:16">n</span>
+                    <span class="letter" style="--i:17">g</span>
+                    <span class="letter highlight-move" style="--i:18">&nbsp;✦</span>
+                </div>
+                <p class="section-sub mt-3">We help small businesses and local brands build a strong online presence through content creation, social media management, and results-driven Meta ads.</p>
+                <div class="grid sm:grid-cols-3 gap-6 mt-12">
+                    <div class="apple-card">
+                        <i class="fa-solid fa-share-nodes text-3xl text-[#0071e3]"></i>
+                        <h4 class="font-semibold mt-3 text-lg text-[#1d1d1f]">Social Media Management</h4>
+                        <p class="card-text">Complete Instagram &amp; Facebook management including posting, engagement, and reports.</p>
+                    </div>
+                    <div class="apple-card">
+                        <i class="fa-solid fa-palette text-3xl text-[#af52de]"></i>
+                        <h4 class="font-semibold mt-3 text-lg text-[#1d1d1f]">Content Creation</h4>
+                        <p class="card-text">High-quality posts, reels, and branding graphics designed to boost your brand identity.</p>
+                    </div>
+                    <div class="apple-card">
+                        <i class="fa-solid fa-bullseye text-3xl text-[#0071e3]"></i>
+                        <h4 class="font-semibold mt-3 text-lg text-[#1d1d1f]">Paid Advertising</h4>
+                        <p class="card-text">ROI-focused marketing campaigns that drive real results.</p>
+                    </div>
+                </div>
+                <a href="digital.html" class="apple-btn mt-12">Read More</a>
+            </div>
+        </section>
+
+        <!-- ===== TESTIMONIALS ===== -->
+        <section id="testimonials" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <div class="bounce-heading" id="heading-testimonials">
+                        <span class="letter highlight-move" style="--i:0">✦</span>
+                        <span class="letter" style="--i:1">W</span>
+                        <span class="letter" style="--i:2">h</span>
+                        <span class="letter" style="--i:3">a</span>
+                        <span class="letter" style="--i:4">t</span>
+                        <span class="letter" style="--i:5">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:6">O</span>
+                        <span class="letter" style="--i:7">u</span>
+                        <span class="letter" style="--i:8">r</span>
+                        <span class="letter" style="--i:9">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:10">C</span>
+                        <span class="letter" style="--i:11">l</span>
+                        <span class="letter" style="--i:12">i</span>
+                        <span class="letter" style="--i:13">e</span>
+                        <span class="letter" style="--i:14">n</span>
+                        <span class="letter" style="--i:15">t</span>
+                        <span class="letter" style="--i:16">s</span>
+                        <span class="letter" style="--i:17">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:18">S</span>
+                        <span class="letter" style="--i:19">a</span>
+                        <span class="letter" style="--i:20">y</span>
+                        <span class="letter highlight-move" style="--i:21">&nbsp;✦</span>
+                    </div>
+                    <p class="section-sub mt-3">Hear from businesses that have transformed their operations with our technology solutions.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="apple-card">
+                        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="text-[#1d1d1f] text-sm leading-relaxed mb-6">"S Infotech transformed our business with their innovative cloud solutions. Their team's expertise and dedication made all the difference."</p>
+                        <div class="flex items-center">
+                            <div class="bg-[#0071e3] rounded-full w-10 h-10 flex items-center justify-center text-white font-semibold text-sm">AZ</div>
+                            <div class="ml-3"><div class="font-semibold text-[#1d1d1f] text-sm">AZ Digital World</div><div class="text-[#6e6e73] text-xs">Singapore</div></div>
+                        </div>
+                    </div>
+                    <div class="apple-card">
+                        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="text-[#1d1d1f] text-sm leading-relaxed mb-6">"The mobile app developed by S Infotech has significantly improved our customer engagement. Their attention to detail is unmatched."</p>
+                        <div class="flex items-center">
+                            <div class="bg-[#0071e3] rounded-full w-10 h-10 flex items-center justify-center text-white font-semibold text-sm">U</div>
+                            <div class="ml-3"><div class="font-semibold text-[#1d1d1f] text-sm">Univercell</div><div class="text-[#6e6e73] text-xs">Singapore</div></div>
+                        </div>
+                    </div>
+                    <div class="apple-card">
+                        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                        <p class="text-[#1d1d1f] text-sm leading-relaxed mb-6">"Excellent work for my company website. They provided the website quickly and fast. I loved the design and functionality."</p>
+                        <div class="flex items-center">
+                            <div class="bg-[#0071e3] rounded-full w-10 h-10 flex items-center justify-center text-white font-semibold text-sm">S</div>
+                            <div class="ml-3"><div class="font-semibold text-[#1d1d1f] text-sm">Sudhan Mobiles</div><div class="text-[#6e6e73] text-xs">Chennai</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== INTERNSHIP ===== -->
+        <section id="internship" class="py-16 md:py-24 bg-[#f5f5f7]">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <div class="bounce-heading" id="heading-internship">
+                        <span class="letter highlight-move" style="--i:0">✦</span>
+                        <span class="letter" style="--i:1">I</span>
+                        <span class="letter" style="--i:2">n</span>
+                        <span class="letter" style="--i:3">t</span>
+                        <span class="letter" style="--i:4">e</span>
+                        <span class="letter" style="--i:5">r</span>
+                        <span class="letter" style="--i:6">n</span>
+                        <span class="letter" style="--i:7">s</span>
+                        <span class="letter" style="--i:8">h</span>
+                        <span class="letter" style="--i:9">i</span>
+                        <span class="letter" style="--i:10">p</span>
+                        <span class="letter highlight-move" style="--i:11">&nbsp;✦</span>
+                    </div>
+                    <p class="section-sub mt-3">Our internship program is designed to provide students, graduates, and aspiring professionals with valuable industry experience through real-time projects. Participants will work on live projects under the guidance of experienced mentors.</p>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-6">
+                    <div class="apple-card text-center">
+                        <div class="w-16 h-16 bg-[#0071e3]/10 rounded-full flex items-center justify-center mx-auto"><i class="fa-solid fa-laptop-code text-2xl text-[#0071e3]"></i></div>
+                        <h4 class="font-semibold mt-4 text-lg text-[#1d1d1f]">Real-Time Projects</h4>
+                        <p class="card-text">Work on live, industry-relevant projects that make a real impact and build your portfolio.</p>
+                    </div>
+                    <div class="apple-card text-center">
+                        <div class="w-16 h-16 bg-[#34c759]/10 rounded-full flex items-center justify-center mx-auto"><i class="fa-solid fa-user-tie text-2xl text-[#34c759]"></i></div>
+                        <h4 class="font-semibold mt-4 text-lg text-[#1d1d1f]">Expert Mentorship</h4>
+                        <p class="card-text">Receive guidance from experienced professionals invested in your growth and success.</p>
+                    </div>
+                    <div class="apple-card text-center">
+                        <div class="w-16 h-16 bg-[#af52de]/10 rounded-full flex items-center justify-center mx-auto"><i class="fa-solid fa-certificate text-2xl text-[#af52de]"></i></div>
+                        <h4 class="font-semibold mt-4 text-lg text-[#1d1d1f]">100% Free</h4>
+                        <p class="card-text">No hidden costs, no fees. We believe in supporting talent and making opportunities accessible.</p>
+                    </div>
+                </div>
+               
+                <!-- ===== GALLERY ===== -->
+                <div class="mt-20">
+                    <h3 class="text-3xl font-bold text-[#1d1d1f] text-center mb-2 tracking-tight">Internship Gallery</h3>
+                    <p class="text-[#6e6e73] text-center mb-10 text-base">Glimpses of our internship program — learning, building, and growing together.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
+                        <div class="gallery-item" data-caption="Team Collaboration &amp; Brainstorming">
+                            <img src="images/internship1.jpeg" />
+                            <div class="gallery-overlay">
+                                <span class="icon-badge"><i class="fa-solid fa-users"></i></span>
+                                <p>Team Collaboration</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-caption="Hands-on Coding &amp; Development">
+                            <img src="images/internship2.jpeg"  />
+                            <div class="gallery-overlay">
+                                <span class="icon-badge"><i class="fa-solid fa-code"></i></span>
+                                <p>Hands-on Coding</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-caption="Mentorship &amp; Guidance Sessions">
+                            <img src="images/internship3.jpeg"  />
+                            <div class="gallery-overlay">
+                                <span class="icon-badge"><i class="fa-solid fa-chalkboard-user"></i></span>
+                                <p>Mentorship Sessions</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-caption="Professional Workspace Environment">
+                            <img src="images/internship4.jpeg"  />
+                            <div class="gallery-overlay">
+                                <span class="icon-badge"><i class="fa-solid fa-building"></i></span>
+                                <p>Workspace</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-caption="Project Presentations &amp; Feedback">
+                            <img src="images/internship5.jpeg"  />
+                            <div class="gallery-overlay">
+                                <span class="icon-badge"><i class="fa-solid fa-presentation-screen"></i></span>
+                                <p>Presentations</p>
+                            </div>
+                        </div>
+                    </div>
+                   
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CONTACT ===== -->
+        <section id="contact" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <div class="bounce-heading" id="heading-contact">
+                        <span class="letter highlight-move" style="--i:0">✦</span>
+                        <span class="letter" style="--i:1">G</span>
+                        <span class="letter" style="--i:2">e</span>
+                        <span class="letter" style="--i:3">t</span>
+                        <span class="letter" style="--i:4">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:5">I</span>
+                        <span class="letter" style="--i:6">n</span>
+                        <span class="letter" style="--i:7">&nbsp;</span>
+                        <span class="letter highlight-move" style="--i:8">T</span>
+                        <span class="letter" style="--i:9">o</span>
+                        <span class="letter" style="--i:10">u</span>
+                        <span class="letter" style="--i:11">c</span>
+                        <span class="letter" style="--i:12">h</span>
+                        <span class="letter highlight-move" style="--i:13">&nbsp;✦</span>
+                    </div>
+                    <p class="section-sub mt-3">Ready to transform your business with innovative technology solutions? Contact us today.</p>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-12">
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                        <h3 class="text-2xl font-semibold text-[#1d1d1f] border-b border-gray-100 pb-4 mb-6">Contact Information</h3>
+                        <div class="space-y-5">
+                            <div class="flex gap-4"><i class="fa-solid fa-location-dot text-[#0071e3] text-xl w-6 mt-1"></i><div><p class="font-medium text-[#1d1d1f]">Address</p><p class="text-sm text-[#4a4a50]">B.O: 143, 2nd Floor, Fareed & Faseel Mall, New Bus Stand Road, Thiruthuraipoondi-614713, Thiruvarur</p></div></div>
+                            <div class="flex gap-4"><i class="fa-solid fa-phone text-[#0071e3] text-xl w-6"></i><div><p class="font-medium text-[#1d1d1f]">Phone</p><p class="text-sm text-[#4a4a50]">+91 9940691232</p></div></div>
+                            <div class="flex gap-4"><i class="fa-solid fa-envelope text-[#0071e3] text-xl w-6"></i><div><p class="font-medium text-[#1d1d1f]">HR Contact</p><p class="text-sm text-[#4a4a50]">hr@sudhaninfotech.com<br />+91 9025329186</p></div></div>
+                            <div class="flex gap-4"><i class="fa-solid fa-clock text-[#0071e3] text-xl w-6"></i><div><p class="font-medium text-[#1d1d1f]">Business Hours</p><p class="text-sm text-[#4a4a50]">Monday - Saturday: 9:00 AM - 6:00 PM<br />Sunday: Closed</p></div></div>
+                        </div>
+                        <div class="mt-8 flex flex-wrap gap-3">
+                            <a href="https://www.facebook.com/sinfotech.chennai" class="bg-[#0071e3] text-white p-3 rounded-full hover:bg-[#0077ed] transition"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="https://www.linkedin.com/company/108078206/admin/page-posts/published/" class="bg-[#0a66c2] text-white p-3 rounded-full hover:bg-[#004182] transition"><i class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="https://www.instagram.com/sinfotechofficial/?hl=en" class="bg-gradient-to-r from-[#405de6] to-[#e1306c] text-white p-3 rounded-full"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="https://wa.me/+919025329186" class="bg-[#25d366] text-white p-3 rounded-full hover:bg-[#128C7E] transition"><i class="fa-brands fa-whatsapp"></i></a>
+                            <a href="https://www.google.com/search?q=sudhan+infotech" class="bg-gray-200 text-gray-700 p-3 rounded-full hover:bg-gray-300 transition"><i class="fa-brands fa-google"></i></a>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 h-80 lg:h-auto min-h-[300px]">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3924.6272856969377!2d79.63344731479055!3d10.52645699248056!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a55463d2d5e9c8d%3A0x9f1012d54f7a868a!2sThiruthuraipoondi%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1652345678901!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="w-full h-full min-h-[260px]"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="bg-[#1d1d1f] text-white pt-16 pb-8">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                    <div>
+                        <div class="flex items-center gap-2"><span class="text-3xl font-bold text-[#0071e3]">S</span><span class="text-xl font-semibold">Infotech</span></div>
+                        <p class="text-gray-400 text-sm mt-3">Empowering businesses with innovative technology solutions since 2019.</p>
+                        <div class="mt-4 flex gap-3">
+                            <a href="https://www.linkedin.com/company/108078206/admin/page-posts/published/" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="https://www.facebook.com/sinfotech.chennai" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="https://www.instagram.com/sinfotechofficial/?hl=en" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="https://wa.me/+919025329186" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-whatsapp"></i></a>
+                            <a href="https://www.google.com/search?q=sudhan+infotech" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-google"></i></a>
+                        </div>
+                        <img src="images/2feda302-8b62-45db-aa49-3e7453da8145.jpg" alt="footer logo" class="w-24 mt-5 opacity-60" />
+                    </div>
+                    <div><h4 class="font-semibold text-lg mb-4">Quick Links</h4><ul class="space-y-2 text-sm text-gray-400"><li><a href="#home" class="hover:text-white transition">Home</a></li><li><a href="#services" class="hover:text-white transition">Services</a></li><li><a href="#about" class="hover:text-white transition">About Us</a></li><li><a href="#portfolio" class="hover:text-white transition">Portfolio</a></li><li><a href="digital.html" class="hover:text-white transition">Digital Marketing</a></li><li><a href="#internship" class="hover:text-white transition">Internship</a></li><li><a href="#contact" class="hover:text-white transition">Contact</a></li></ul></div>
+                    <div><h4 class="font-semibold text-lg mb-4">Services</h4><ul class="space-y-2 text-sm text-gray-400"><li><a href="#services" class="hover:text-white transition">Software Development</a></li><li><a href="#services" class="hover:text-white transition">Digital marketing</a></li><li><a href="#services" class="hover:text-white transition">E-Commerce</a></li><li><a href="#services" class="hover:text-white transition">Mobile App Development</a></li><li><a href="#services" class="hover:text-white transition">Social media Marketing</a></li><li><a href="#services" class="hover:text-white transition">Search Engine Optimization</a></li></ul></div>
+                    <div><h4 class="font-semibold text-lg mb-4">Contact</h4><ul class="space-y-2 text-sm text-gray-400"><li class="flex items-start"><span>B.O: 143, 2nd Floor Fareed & Faseel Mall, Bus Stand Road, Thiruthuraipoondi-614713, Thiruvarur</span></li><li>+91 9940691232</li></ul><div class="mt-4"><h4 class="font-semibold text-lg mb-2">Head Office</h4><ul class="space-y-2 text-sm text-gray-400"><li>Second Floor, Spencer Plaza Complex, Shop No. 37, Anna Salai, Satya Murthy Nagar, Teynampet, Chennai, Tamil Nadu-600002</li><li>+91 9025329186</li><li>hr@sudhaninfotech.com</li></ul></div></div>
+                </div>
+                <div class="border-t border-gray-800 mt-12 pt-6 text-center text-sm text-gray-500">&copy; <span id="year"></span> Sudhan Infotech. All rights reserved.</div>
+            </div>
+        </footer>
+
+        <!-- WHATSAPP FLOAT -->
+        <a href="https://wa.me/919025329186?text=Hi%20%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services%20and%20projects.%20Please%20assist%20me." target="_blank" class="whatsapp-float">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" width="54" height="54" />
+        </a>
+
+        <!-- LIGHTBOX -->
+        <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+            <button class="close-btn" onclick="closeLightbox()">&times;</button>
+            <img id="lightbox-img" src="" alt="Internship Gallery" />
+            <div id="lightbox-caption" class="caption-light"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== TYPEWRITER EFFECT =====
+        (function() {
+            const target = document.getElementById('type-target');
+            const cursor = document.getElementById('cursor');
+            const text = "Code-Powered Enterprise Solutions";
+            let index = 0;
+            let isDeleting = false;
+
+            function type() {
+                if (!isDeleting) {
+                    // typing
+                    target.textContent = text.substring(0, index + 1);
+                    index++;
+                    if (index === text.length) {
+                        // pause then delete
+                        setTimeout(() => {
+                            isDeleting = true;
+                            setTimeout(type, 300);
+                        }, 2000);
+                        return;
+                    }
+                    setTimeout(type, 60 + Math.random() * 40);
+                } else {
+                    // deleting
+                    target.textContent = text.substring(0, index - 1);
+                    index--;
+                    if (index === 0) {
+                        isDeleting = false;
+                        // pause before retype
+                        setTimeout(type, 500);
+                        return;
+                    }
+                    setTimeout(type, 30 + Math.random() * 20);
+                }
+            }
+
+            // start after a small delay
+            setTimeout(type, 500);
+        })();
+
+        // ===== MOBILE MENU =====
+        const toggle = document.getElementById('menu-toggle');
+        const menu = document.getElementById('mobile-menu');
+        toggle.addEventListener('click', () => menu.classList.toggle('hidden'));
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const id = a.getAttribute('href');
+                if (id === '#') return;
+                const target = document.querySelector(id);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+
+        // ===== LIGHTBOX =====
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const img = this.querySelector('img');
+                const caption = this.dataset.caption || 'Internship moment';
+                lightboxImg.src = img.src;
+                lightboxImg.alt = img.alt;
+                lightboxCaption.textContent = caption;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ============================================================
+        // ===== THREE.JS SCENE (Immersive 3D Tech Background) =====
+        // ============================================================
+        (function() {
+            const container = document.getElementById('three-canvas');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a12);
+
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 1.5, 14);
+            camera.lookAt(0, 0, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            container.appendChild(renderer.domElement);
+
+            // ---- LIGHTS ----
+            const ambient = new THREE.AmbientLight(0x1a2a4a, 0.6);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0x4a7aff, 1.2);
+            dirLight.position.set(8, 12, 6);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const dirLight2 = new THREE.DirectionalLight(0x8a6aff, 0.6);
+            dirLight2.position.set(-6, 8, -4);
+            scene.add(dirLight2);
+
+            const fillLight = new THREE.PointLight(0x4a6cf7, 0.4);
+            fillLight.position.set(0, -2, 8);
+            scene.add(fillLight);
+
+            // ---- MAIN 3D GROUP ----
+            const group = new THREE.Group();
+            scene.add(group);
+
+            // ---- 1. OUTER RING (rotating) ----
+            const ringGeo = new THREE.TorusGeometry(3.2, 0.06, 48, 96);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: 0x3b82f6,
+                emissive: 0x1a3a7a,
+                emissiveIntensity: 0.4,
+                metalness: 0.7,
+                roughness: 0.2,
+                transparent: true,
+                opacity: 0.7,
+            });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 3.5;
+            ring.rotation.z = 0.2;
+            ring.castShadow = true;
+            group.add(ring);
+
+            // ---- 2. MIDDLE RING ----
+            const ring2Geo = new THREE.TorusGeometry(2.5, 0.04, 40, 80);
+            const ring2Mat = new THREE.MeshStandardMaterial({
+                color: 0x8b5cf6,
+                emissive: 0x4a1a7a,
+                emissiveIntensity: 0.3,
+                metalness: 0.5,
+                roughness: 0.3,
+                transparent: true,
+                opacity: 0.6,
+            });
+            const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+            ring2.rotation.x = Math.PI / 2.8;
+            ring2.rotation.z = -0.4;
+            ring2.castShadow = true;
+            group.add(ring2);
+
+            // ---- 3. INNER RING ----
+            const ring3Geo = new THREE.TorusGeometry(1.8, 0.03, 32, 64);
+            const ring3Mat = new THREE.MeshStandardMaterial({
+                color: 0x06b6d4,
+                emissive: 0x0a3a5a,
+                emissiveIntensity: 0.5,
+                metalness: 0.4,
+                roughness: 0.2,
+                transparent: true,
+                opacity: 0.8,
+            });
+            const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
+            ring3.rotation.x = Math.PI / 2.2;
+            ring3.rotation.z = 0.6;
+            ring3.castShadow = true;
+            group.add(ring3);
+
+            // ---- 4. CORE (glowing icosahedron) ----
+            const coreMat = new THREE.MeshStandardMaterial({
+                color: 0x3b82f6,
+                emissive: 0x1a4a8a,
+                emissiveIntensity: 1.2,
+                metalness: 0.8,
+                roughness: 0.1,
+            });
+            const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.65, 1), coreMat);
+            core.position.set(0, 0, 0);
+            core.castShadow = true;
+            group.add(core);
+
+            // ---- 5. FLOATING TECH SPHERES ----
+            const sphereMat = new THREE.MeshStandardMaterial({
+                color: 0x60a5fa,
+                emissive: 0x1a3a7a,
+                emissiveIntensity: 0.2,
+                metalness: 0.3,
+                roughness: 0.4,
+            });
+            const positions = [
+                [-2.6, 1.6, 0.8],
+                [2.4, -1.4, 1.2],
+                [-0.8, -2.2, -0.6],
+                [2.8, 1.2, -0.8],
+                [-2.8, -0.8, 0.4],
+                [0.6, 2.4, -1.0],
+                [1.2, -0.6, 2.6],
+                [-1.4, -1.8, -1.6],
+                [1.8, 1.8, -1.4]
+            ];
+            const spheres = [];
+            positions.forEach(pos => {
+                const sphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.12 + Math.random() * 0.08, 12, 12),
+                    sphereMat
+                );
+                sphere.position.set(pos[0], pos[1], pos[2]);
+                sphere.castShadow = true;
+                group.add(sphere);
+                spheres.push(sphere);
+            });
+
+            // ---- 6. SMALL FLOATING CUBES (tech nodes) ----
+            const cubeMat = new THREE.MeshStandardMaterial({
+                color: 0x8b5cf6,
+                emissive: 0x3a1a7a,
+                emissiveIntensity: 0.2,
+                metalness: 0.5,
+                roughness: 0.3,
+            });
+            const cubePositions = [
+                [-1.8, -1.0, 2.0],
+                [2.0, 1.6, 1.2],
+                [-2.2, 0.6, -1.4],
+                [1.6, -1.8, -1.0],
+                [-0.4, 1.0, -2.4]
+            ];
+            cubePositions.forEach(pos => {
+                const cube = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.1, 0.1, 0.1),
+                    cubeMat
+                );
+                cube.position.set(pos[0], pos[1], pos[2]);
+                group.add(cube);
+            });
+
+            // ---- 7. PARTICLE SYSTEM (orbiting dots) ----
+            const particleCount = 400;
+            const particleGeo = new THREE.BufferGeometry();
+            const particlePos = new Float32Array(particleCount * 3);
+            const particleColors = new Float32Array(particleCount * 3);
+            const particleSizes = new Float32Array(particleCount);
+
+            for (let i = 0; i < particleCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                const radius = 3.0 + Math.random() * 2.0;
+                particlePos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                particlePos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.6;
+                particlePos[i * 3 + 2] = radius * Math.cos(phi) * 0.8;
+
+                const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.2, 0.8, 0.5 + Math.random() * 0.3);
+                particleColors[i * 3] = color.r;
+                particleColors[i * 3 + 1] = color.g;
+                particleColors[i * 3 + 2] = color.b;
+
+                particleSizes[i] = 0.02 + Math.random() * 0.04;
+            }
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+            particleGeo.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+            particleGeo.setAttribute('size', new THREE.BufferAttribute(particleSizes, 1));
+
+            const particleMat = new THREE.PointsMaterial({
+                size: 0.06,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true,
+            });
+            const particles = new THREE.Points(particleGeo, particleMat);
+            group.add(particles);
+
+            // ---- 8. BACKGROUND STARS ----
+            const starGeo = new THREE.BufferGeometry();
+            const starPos = new Float32Array(800 * 3);
+            for (let i = 0; i < 800; i++) {
+                starPos[i * 3] = (Math.random() - 0.5) * 40;
+                starPos[i * 3 + 1] = (Math.random() - 0.5) * 30;
+                starPos[i * 3 + 2] = (Math.random() - 0.5) * 40 - 10;
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            const starMat = new THREE.PointsMaterial({
+                color: 0x8ab4ff,
+                size: 0.04,
+                transparent: true,
+                opacity: 0.4,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true,
+            });
+            const stars = new THREE.Points(starGeo, starMat);
+            scene.add(stars);
+
+            // ---- 9. FLOATING "DATA" PARTICLES (along z-axis) ----
+            const dataParticleCount = 150;
+            const dataGeo = new THREE.BufferGeometry();
+            const dataPos = new Float32Array(dataParticleCount * 3);
+            for (let i = 0; i < dataParticleCount; i++) {
+                dataPos[i * 3] = (Math.random() - 0.5) * 8;
+                dataPos[i * 3 + 1] = (Math.random() - 0.5) * 8;
+                dataPos[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
+            }
+            dataGeo.setAttribute('position', new THREE.BufferAttribute(dataPos, 3));
+            const dataMat = new THREE.PointsMaterial({
+                color: 0x4a7aff,
+                size: 0.025,
+                transparent: true,
+                opacity: 0.2,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true,
+            });
+            const dataParticles = new THREE.Points(dataGeo, dataMat);
+            scene.add(dataParticles);
+
+            // ---- GSAP ANIMATIONS ----
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Continuous rotation
+            gsap.to(group.rotation, {
+                y: Math.PI * 2,
+                duration: 60,
+                repeat: -1,
+                ease: "none"
+            });
+
+            // Core pulse
+            gsap.to(core.scale, {
+                x: 1.12,
+                y: 1.12,
+                z: 1.12,
+                duration: 1.8,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut"
+            });
+
+            gsap.to(core.material, {
+                emissiveIntensity: 1.8,
+                duration: 2,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut"
+            });
+
+            // Ring pulse
+            gsap.to(ring.scale, {
+                x: 1.04,
+                y: 1.04,
+                z: 1.04,
+                duration: 3,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut"
+            });
+
+            // Subtle camera movement on scroll
+            gsap.to(camera.position, {
+                z: 13,
+                y: 0.5,
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5,
+                }
+            });
+
+            // Hero title animation
+            gsap.from(".hero-title", {
+                opacity: 0,
+                y: 50,
+                duration: 1.2,
+                ease: "power3.out"
+            });
+            gsap.from(".hero-sub", {
+                opacity: 0,
+                y: 30,
+                duration: 1.0,
+                delay: 0.3,
+                ease: "power3.out"
+            });
+            gsap.from(".apple-btn, .apple-btn-outline", {
+                opacity: 0,
+                y: 20,
+                duration: 0.8,
+                delay: 0.6,
+                stagger: 0.1,
+                ease: "power3.out"
+            });
+            gsap.from(".tech-banner .banner-inner", {
+                opacity: 0,
+                y: 30,
+                duration: 1.0,
+                delay: 0.8,
+                ease: "power3.out"
+            });
+
+            // ---- RESIZE ----
+            window.addEventListener('resize', () => {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+
+            // ---- ANIMATION LOOP ----
+            function animate() {
+                requestAnimationFrame(animate);
+                // Rotate rings independently
+                ring.rotation.y += 0.002;
+                ring2.rotation.y -= 0.003;
+                ring3.rotation.y += 0.004;
+                // Float spheres
+                spheres.forEach((s, i) => {
+                    s.position.y += Math.sin(Date.now() * 0.001 + i * 0.8) * 0.001;
+                    s.position.x += Math.cos(Date.now() * 0.0008 + i * 0.5) * 0.001;
+                });
+                // Rotate particles
+                particles.rotation.y += 0.0005;
+                stars.rotation.y += 0.00015;
+                dataParticles.rotation.y += 0.0003;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+        })();
+    </script>
+</body>
+</html>
